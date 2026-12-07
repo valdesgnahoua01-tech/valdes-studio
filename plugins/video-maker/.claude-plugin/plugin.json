@@ -1,0 +1,6 @@
+{
+  "name": "video-maker",
+  "version": "0.1.0",
+  "description": "Vidéos en code avec Remotion : motion design, animations GSAP et spring, production de vidéos de A à Z.",
+  "author": { "name": "Valdes Gnahoua" }
+}

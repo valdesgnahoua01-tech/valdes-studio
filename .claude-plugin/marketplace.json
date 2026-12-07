@@ -1,17 +1,26 @@
 {
   "name": "valdes-studio",
-  "owner": {
-    "name": "Valdes Gnahoua"
-  },
+  "owner": { "name": "Valdes Gnahoua" },
   "metadata": {
-    "description": "Plugins créatifs : sites 3D dynamiques, vidéos, design."
+    "description": "Plugins créatifs : sites 3D dynamiques, vidéos, animation."
   },
   "plugins": [
     {
       "name": "web3d",
       "source": "./plugins/web3d",
-      "description": "Crée des sites 3D dynamiques (Three.js, animations au scroll) à partir de gabarits prêts à l'emploi.",
+      "description": "Sites 3D dynamiques : gabarit Three.js, 13 skills Three.js (CloudAI-X), MCP Playwright et Context7.",
+      "version": "0.2.0"
+    },
+    {
+      "name": "video-maker",
+      "source": "./plugins/video-maker",
+      "description": "Vidéos en code avec Remotion : production vidéo, animations GSAP et spring (notedit).",
       "version": "0.1.0"
+    },
+    {
+      "name": "gsap-skills",
+      "source": { "source": "github", "repo": "greensock/gsap-skills" },
+      "description": "Skills officiels GSAP : animations, timelines, ScrollTrigger, plugins, React, performance."
     }
   ]
 }

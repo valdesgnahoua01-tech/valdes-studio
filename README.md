@@ -1,25 +1,44 @@
 # valdes-studio
 
-Marketplace de plugins Claude : création de sites 3D, vidéos et design.
+Marketplace de plugins Claude pour créer des sites 3D, des vidéos et des animations.
 
 ## Installation (Claude Code)
 
 ```
 /plugin marketplace add valdesgnahoua01-tech/valdes-studio
 /plugin install web3d@valdes-studio
+/plugin install video-maker@valdes-studio
+/plugin install gsap-skills@valdes-studio
 ```
 
 ## Plugins
 
-| Plugin | Contenu |
-|---|---|
-| `web3d` | Skill + commande `/new-3d-site` + gabarit landing 3D (Three.js) |
+| Plugin | Contenu | Origine |
+|---|---|---|
+| `web3d` | Commande `/new-3d-site`, gabarit landing 3D, 13 skills Three.js, MCP Playwright + Context7 | CloudAI-X (MIT), Microsoft, Upstash |
+| `video-maker` | Skills vidéo Remotion : video-producer, gsap-animation, spring-animation, react-animation | notedit (MIT) |
+| `gsap-skills` | Skills officiels GSAP (référence directe, non copiés) | GreenSock (MIT) |
 
-## À venir
+## À installer en plus (officiels Anthropic)
 
-- `video-maker` : vidéos animées
-- `design-pro` : styles et composants réutilisables
-- Serveurs MCP intégrés (`.mcp.json` dans chaque plugin)
+```
+/plugin install frontend-design@claude-plugins-official
+/plugin install feature-dev@claude-plugins-official
+```
+
+## Skills Remotion officiels
+
+Le dépôt `remotion-dev/skills` n'a pas de fichier de licence : il n'est pas copié ici. Installation directe :
+
+```
+npx skills add remotion-dev/skills
+```
+
+Remotion lui-même demande une licence payante pour certaines entreprises : https://www.remotion.dev/docs/license
+
+## Sécurité
+
+Chaque skill tiers a été lu avant ajout. Détails et licences dans `THIRD_PARTY/` de chaque plugin.
 
 ## Tester le gabarit 3D
 
