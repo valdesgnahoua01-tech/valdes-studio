@@ -8,7 +8,9 @@ description: Crée un site web 3D dynamique (Three.js, animations au scroll, eff
 ## Méthode
 
 1. Demander en une question : le sujet du site, l'ambiance (sombre, lumineux, futuriste, luxe) et la couleur principale. Si l'utilisateur ne précise pas, choisir et l'annoncer.
-2. Partir du gabarit `templates/landing/index.html` de ce plugin (copier, ne pas modifier l'original).
+2. Partir d'un gabarit de ce plugin (copier, ne pas modifier l'original) :
+   - `templates/landing/index.html` : base simple et légère ;
+   - `templates/orb/index.html` : version avancée (shader, bloom, GSAP ScrollTrigger).
 3. Adapter : textes, couleurs (variables CSS en haut), forme 3D (voir la fonction `createHero`), sections.
 4. Tester dans un navigateur : le canvas doit s'afficher, l'objet doit réagir à la souris et au scroll, aucune erreur dans la console.
 5. Livrer un seul fichier `index.html` autonome, plus un court message expliquant comment l'ouvrir ou le publier.

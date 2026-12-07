@@ -40,6 +40,11 @@ Remotion lui-même demande une licence payante pour certaines entreprises : http
 
 Chaque skill tiers a été lu avant ajout. Détails et licences dans `THIRD_PARTY/` de chaque plugin.
 
-## Tester le gabarit 3D
+## Gabarits 3D
 
-Ouvrir `plugins/web3d/templates/landing/index.html` dans un navigateur.
+| Gabarit | Contenu |
+|---|---|
+| `plugins/web3d/templates/landing/` | Base simple : objet 3D, souris, scroll |
+| `plugins/web3d/templates/orb/` | Démo avancée : sphère shader (bruit 3D), bloom, particules, GSAP ScrollTrigger, mobile |
+
+Ouvrir le `index.html` d'un gabarit dans un navigateur.
