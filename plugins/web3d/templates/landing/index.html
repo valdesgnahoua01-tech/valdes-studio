@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio 3D</title>
+<style>
+  :root {
+    --bg: #07070f;
+    --text: #f4f4fb;
+    --muted: #9a9ab8;
+    --accent: #7c5cff;
+    --accent2: #20e3b2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow-x: hidden;
+  }
+  #scene { position: fixed; inset: 0; z-index: 0; }
+  main { position: relative; z-index: 1; }
+  section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 8vw;
+    max-width: 760px;
+  }
+  section:nth-child(even) { margin-left: auto; text-align: right; align-items: flex-end; }
+  h1 { font-size: clamp(2.6rem, 8vw, 5.5rem); line-height: 1.02; letter-spacing: -0.03em; }
+  h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { font-size: clamp(1.8rem, 5vw, 3.2rem); letter-spacing: -0.02em; margin-bottom: 1rem; }
+  p { color: var(--muted); font-size: 1.15rem; line-height: 1.6; max-width: 34rem; }
+  .btn {
+    display: inline-block; margin-top: 2rem; padding: 0.9rem 1.6rem; width: fit-content;
+    border-radius: 999px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+    transition: transform .25s, box-shadow .25s;
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(124, 92, 255, .45); }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s, transform .9s; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { transition: none; opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<main>
+  <section>
+    <h1 class="reveal">Créer des mondes <span>en 3D</span></h1>
+    <p class="reveal">Un site vivant : l'objet réagit à ta souris et se transforme pendant que tu défiles.</p>
+    <a class="btn reveal" href="#about">Découvrir</a>
+  </section>
+  <section id="about">
+    <h2 class="reveal">Fluide et immersif</h2>
+    <p class="reveal">Chaque section change la forme, la couleur et la position de l'objet 3D.</p>
+  </section>
+  <section>
+    <h2 class="reveal">Prêt pour le mobile</h2>
+    <p class="reveal">Léger, sans installation, un seul fichier à publier.</p>
+  </section>
+  <section>
+    <h2 class="reveal">À toi de jouer</h2>
+    <p class="reveal">Change les textes, les couleurs et la forme 3D pour créer ton projet.</p>
+    <a class="btn reveal" href="#">Me contacter</a>
+  </section>
+</main>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+camera.position.z = 6;
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+const key = new THREE.PointLight(0x7c5cff, 60, 30); key.position.set(4, 4, 5); scene.add(key);
+const fill = new THREE.PointLight(0x20e3b2, 50, 30); fill.position.set(-5, -3, 4); scene.add(fill);
+
+// Objet principal (modifier ici la forme)
+function createHero() {
+  const geo = new THREE.IcosahedronGeometry(1.6, 1);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x7c5cff, metalness: 0.7, roughness: 0.25, flatShading: true });
+  return new THREE.Mesh(geo, mat);
+}
+const hero = createHero();
+scene.add(hero);
+
+// Particules
+const COUNT = 1500;
+const pos = new Float32Array(COUNT * 3);
+for (let i = 0; i < COUNT * 3; i++) pos[i] = (Math.random() - 0.5) * 40;
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+const stars = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.04, color: 0xffffff, transparent: true, opacity: 0.7 }));
+scene.add(stars);
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Souris + scroll
+const mouse = { x: 0, y: 0 };
+window.addEventListener('pointermove', e => {
+  mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouse.y = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+let scrollP = 0;
+function updateScroll() {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  scrollP = max > 0 ? window.scrollY / max : 0;
+}
+window.addEventListener('scroll', updateScroll, { passive: true });
+updateScroll();
+
+const cA = new THREE.Color(0x7c5cff), cB = new THREE.Color(0x20e3b2);
+const clock = new THREE.Clock();
+const target = new THREE.Vector3();
+
+function tick() {
+  const t = clock.getElapsedTime();
+  const speed = reduceMotion ? 0 : 1;
+
+  hero.rotation.x = t * 0.15 * speed + scrollP * Math.PI * 2;
+  hero.rotation.y = t * 0.25 * speed + mouse.x * 0.4;
+  hero.scale.setScalar(1 + Math.sin(scrollP * Math.PI) * 0.6);
+  hero.material.color.lerpColors(cA, cB, scrollP);
+
+  // L'objet passe de droite à gauche selon la section
+  target.set(Math.cos(scrollP * Math.PI * 3) * 1.8, -mouse.y * 0.3, 0);
+  hero.position.lerp(target, 0.05);
+
+  stars.rotation.y = t * 0.02 * speed + mouse.x * 0.05;
+  stars.position.y = scrollP * 6;
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+tick();
+
+// Apparition des textes
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.2 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

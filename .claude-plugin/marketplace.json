@@ -1,0 +1,17 @@
+{
+  "name": "valdes-studio",
+  "owner": {
+    "name": "Valdes Gnahoua"
+  },
+  "metadata": {
+    "description": "Plugins créatifs : sites 3D dynamiques, vidéos, design."
+  },
+  "plugins": [
+    {
+      "name": "web3d",
+      "source": "./plugins/web3d",
+      "description": "Crée des sites 3D dynamiques (Three.js, animations au scroll) à partir de gabarits prêts à l'emploi.",
+      "version": "0.1.0"
+    }
+  ]
+}

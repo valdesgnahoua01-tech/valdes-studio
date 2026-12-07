@@ -1,0 +1,8 @@
+{
+  "name": "web3d",
+  "version": "0.1.0",
+  "description": "Sites 3D dynamiques : Three.js, animations au scroll, gabarits prêts à l'emploi.",
+  "author": {
+    "name": "Valdes Gnahoua"
+  }
+}
