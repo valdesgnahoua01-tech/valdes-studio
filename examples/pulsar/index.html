@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulsar — plateforme IA</title>
+<meta name="claude:search" content="Landing page d'une plateforme de calcul IA fictive nommée Pulsar, avec une sphère 3D bleu électrique déformée par un shader qui change pendant le défilement. Le visiteur fait défiler cinq sections et bouge la souris pour orienter l'objet. Fond spatial sombre avec particules et effet de lueur. Landing page immersive de type WebGL, Three.js et GSAP ScrollTrigger.">
+<link rel="icon" href="data:,">
+<meta name="description" content="Pulsar, plateforme de calcul IA (projet fictif). Site 3D Three.js + GSAP.">
+<style>
+  :root {
+    --bg: #030614;
+    --text: #f2f2fa;
+    --muted: #8fa3c8;
+    --a: #1f5bff;
+    --b: #2fe6ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); }
+  body {
+    color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+  .vignette { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(3,6,20,.8) 100%); }
+
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between;
+    align-items: center; padding: 1.4rem 5vw; mix-blend-mode: difference; }
+  .logo { font-weight: 700; letter-spacing: .18em; font-size: .8rem; text-transform: uppercase; }
+  .count { font-variant-numeric: tabular-nums; font-size: .8rem; letter-spacing: .12em; color: var(--muted); }
+
+  main { position: relative; z-index: 2; }
+  section { min-height: 100vh; display: flex; align-items: center; padding: 0 6vw; }
+  section.right { justify-content: flex-end; text-align: right; }
+  section.center { justify-content: center; text-align: center; }
+  .panel { max-width: 30rem; text-shadow: 0 2px 24px rgba(5,5,10,.85); }
+  section.center .panel { background: rgba(5,5,10,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 2.4rem 2.6rem; border-radius: 24px; border: 1px solid rgba(255,255,255,.08); }
+  .eyebrow { color: var(--b); font-size: .75rem; letter-spacing: .3em; text-transform: uppercase; margin-bottom: 1.2rem; }
+  h1 { font-size: clamp(3rem, 11vw, 8rem); line-height: .95; letter-spacing: -.04em; font-weight: 800; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--a), var(--b));
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { font-size: clamp(2rem, 5.5vw, 3.8rem); line-height: 1.02; letter-spacing: -.03em; margin-bottom: 1.1rem; font-weight: 700; }
+  p { color: var(--muted); font-size: 1.08rem; line-height: 1.65; }
+  .hint { position: fixed; bottom: 1.6rem; left: 50%; transform: translateX(-50%); z-index: 5; font-size: .7rem;
+    letter-spacing: .3em; text-transform: uppercase; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+  .hint i { width: 1px; height: 42px; background: linear-gradient(var(--text), transparent); animation: drop 1.8s ease-in-out infinite; transform-origin: top; }
+  @keyframes drop { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(0); transform-origin: bottom; } }
+  .bar { position: fixed; left: 0; top: 0; height: 3px; width: 100%; z-index: 6; transform: scaleX(0); transform-origin: left;
+    background: linear-gradient(90deg, var(--a), var(--b)); }
+  .btn { display: inline-block; margin-top: 2rem; padding: 1rem 2rem; border-radius: 999px; color: #fff; text-decoration: none; font-weight: 600;
+    background: linear-gradient(90deg, var(--a), var(--b)); transition: transform .3s, box-shadow .3s; }
+  .btn:hover, .btn:focus-visible { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(31,91,255,.55); outline: none; }
+  .lead { margin-top: 1.4rem; max-width: 28rem; }
+  .wait { display: flex; gap: .6rem; margin-top: 1.8rem; flex-wrap: wrap; justify-content: center; }
+  .wait input { flex: 1 1 14rem; min-height: 48px; padding: 0 1.2rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-size: 16px; }
+  .wait input:focus-visible { outline: 2px solid var(--b); outline-offset: 2px; }
+  .wait .btn { margin-top: 0; border: 0; cursor: pointer; font: inherit; font-weight: 600; min-height: 48px; }
+  .msg { color: var(--b); min-height: 1.6em; margin-top: .8rem; font-size: .95rem; }
+  .note { font-size: .8rem; margin-top: .4rem; }
+  .toplink { display: inline-block; margin-top: 1.2rem; color: var(--muted); font-size: .85rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .fallback { display: none; position: fixed; inset: 0; z-index: 0; background: radial-gradient(circle at 50% 45%, #0d2a8a, #030614 65%); }
+  .no-webgl .fallback { display: block; }
+  @media (max-width: 700px) {
+    section, section.right, section.center { justify-content: flex-start; text-align: left; align-items: flex-end; padding-bottom: 12vh; }
+    .panel { background: rgba(5,5,10,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 1.6rem; border-radius: 20px; border: 1px solid rgba(255,255,255,.08); }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="fallback" aria-hidden="true"></div>
+<div class="vignette"></div>
+<div class="bar" id="bar"></div>
+
+<header>
+  <span class="logo">Pulsar</span>
+  <span class="count" id="count">00</span>
+</header>
+
+<main id="main">
+  <section>
+    <div class="panel">
+      <p class="eyebrow">Plateforme de calcul IA</p>
+      <h1>Pensez plus <em>vite</em></h1>
+      <p class="lead">Pulsar fait tourner vos modèles d’IA sur un réseau de processeurs répartis dans le monde. Vous codez, il calcule.</p>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="panel">
+      <p class="eyebrow">Le moteur</p>
+      <h2>Un cœur qui ne dort jamais.</h2>
+      <p>Chaque tâche est découpée et envoyée aux processeurs libres les plus proches. Quand la demande monte, Pulsar ajoute de la puissance tout seul.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="panel">
+      <p class="eyebrow">Le réseau</p>
+      <h2>Proche de vos utilisateurs.</h2>
+      <p>Des centres de calcul sur plusieurs continents : vos réponses partent du point le plus proche, d’Abidjan à Shanghai.</p>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="panel">
+      <p class="eyebrow">La sécurité</p>
+      <h2>Vos données restent à vous.</h2>
+      <p>Chiffrement de bout en bout, clés gérées par vous, et aucune donnée réutilisée pour entraîner d’autres modèles.</p>
+    </div>
+  </section>
+
+  <section class="center">
+    <div class="panel">
+      <p class="eyebrow">Accès anticipé</p>
+      <h2>Lancez votre premier modèle.</h2>
+      <p>Rejoignez la liste d’attente pour tester Pulsar avant tout le monde.</p>
+      <form id="wait" class="wait"><label for="mail" class="sr">Adresse e-mail</label><input id="mail" type="email" required placeholder="vous@exemple.com" autocomplete="email"><button class="btn" type="submit">Rejoindre</button></form>
+      <p class="msg" id="msg" role="status"></p>
+      <p class="note">Projet fictif de démonstration : aucune donnée n’est envoyée.</p>
+      <a class="toplink" href="#main" id="top">Revenir en haut</a>
+    </div>
+  </section>
+</main>
+
+<div class="hint" id="hint"><span>Défile</span><i></i></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isMobile = Math.min(window.innerWidth, window.innerHeight) < 700;
+const canvas = document.getElementById('scene');
+
+// ---------- Renderer (avec repli si WebGL est indisponible)
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  document.documentElement.classList.add('no-webgl');
+}
+if (!renderer) throw new Error('WebGL indisponible');
+const DPR = Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2);
+renderer.setPixelRatio(DPR);
+renderer.setClearColor(0x030614, 1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.9;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(0, 0, 6);
+
+// ---------- Orbe (shader)
+const noiseGLSL = /* glsl */`
+vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+10.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
+  vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+  float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.0*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
+  vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.0-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(h,vec4(0.0));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+  vec4 m=max(0.5-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
+  return 105.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}`;
+
+const orbMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uTime:  { value: 0 },
+    uAmp:   { value: 0.12 },
+    uFreq:  { value: 1.2 },
+    uMix:   { value: 0.0 },
+    uGlow:  { value: 1.0 },
+    uA:     { value: new THREE.Color(0x1f5bff) },
+    uB:     { value: new THREE.Color(0x2fe6ff) },
+  },
+  vertexShader: /* glsl */`
+    uniform float uTime, uAmp, uFreq;
+    varying vec3 vView; varying float vN;
+    ${noiseGLSL}
+    void main(){
+      float n = snoise(normal * uFreq + vec3(0.0, uTime * 0.25, uTime * 0.15));
+      float n2 = snoise(normal * uFreq * 2.3 - uTime * 0.2) * 0.35;
+      vN = n + n2;
+      vec3 p = position + normal * vN * uAmp * 2.2;
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      vView = mv.xyz;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    uniform float uMix, uGlow; uniform vec3 uA, uB;
+    varying vec3 vView; varying float vN;
+    void main(){
+      vec3 n = normalize(cross(dFdx(vView), dFdy(vView)));
+      vec3 v = normalize(-vView);
+      float fres = pow(1.0 - max(dot(n, v), 0.0), 2.4);
+      float k = clamp(vN * 0.6 + 0.5 + uMix, 0.0, 1.0);
+      vec3 base = mix(uA, uB, k);
+      float diff = max(dot(n, normalize(vec3(0.5, 0.8, 0.7))), 0.0);
+      vec3 col = base * (0.12 + 0.75 * diff) + mix(base, vec3(1.0), 0.25) * fres * (0.5 + 0.6 * uGlow);
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, isMobile ? 40 : 72), orbMat);
+const group = new THREE.Group();
+group.add(orb);
+scene.add(group);
+
+// ---------- Particules
+const COUNT = isMobile ? 900 : 2200;
+const pos = new Float32Array(COUNT * 3);
+for (let i = 0; i < COUNT; i++) {
+  const r = 11 + Math.random() * 14, t = Math.random() * Math.PI * 2, p = Math.acos(2 * Math.random() - 1);
+  pos[i*3] = r * Math.sin(p) * Math.cos(t); pos[i*3+1] = r * Math.sin(p) * Math.sin(t); pos[i*3+2] = r * Math.cos(p);
+}
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+// Texture ronde et douce pour les particules (sinon WebGL dessine des carrés)
+const dot = document.createElement('canvas'); dot.width = dot.height = 64;
+const dctx = dot.getContext('2d');
+const grad = dctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.35, 'rgba(255,255,255,.55)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
+dctx.fillStyle = grad; dctx.fillRect(0, 0, 64, 64);
+const dotTex = new THREE.CanvasTexture(dot);
+const pMat = new THREE.PointsMaterial({ size: 0.14, map: dotTex, color: 0x9fc4ff, transparent: true, opacity: 0.85,
+  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+const stars = new THREE.Points(pGeo, pMat);
+scene.add(stars);
+
+// ---------- Post-processing (bloom)
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(DPR);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.45, 0.6, 0.6);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  composer.setSize(w, h);
+  camera.aspect = w / h;
+  // Sur portrait, on recule la caméra pour garder l'orbe entier
+  camera.userData.base = h > w ? 9.5 : 6.5;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---------- État piloté par le scroll (GSAP)
+const S = { amp: 0.12, freq: 1.2, mix: 0, glow: 1, bloom: 0.45, camAngle: 0, camZoom: 0, partSpeed: 1, x: window.innerWidth < 700 ? 0 : 1.3 };
+const isNarrow = () => window.innerWidth < 700;
+
+gsap.registerPlugin(ScrollTrigger);
+const tl = gsap.timeline({
+  defaults: { ease: 'none' },
+  scrollTrigger: { trigger: '#main', start: 'top top', end: 'bottom bottom', scrub: 1 },
+});
+tl.to(S, { amp: 0.2, freq: 1.6, x: () => isNarrow() ? 0 : -2.2, bloom: 0.6, duration: 1 })      // Forme
+  .to(S, { mix: 0.45, glow: 1.8, bloom: 0.85, x: () => isNarrow() ? 0 : 2.2, duration: 1 })       // Lumière
+  .to(S, { camAngle: 1.1, camZoom: 1.0, partSpeed: 5, amp: 0.26, freq: 2.0, x: () => isNarrow() ? 0 : -2.2, duration: 1 }) // Mouvement
+  .to(S, { camAngle: 0, camZoom: 1.0, amp: 0.1, freq: 1.0, mix: 0.2, glow: 1.0, bloom: 0.5, partSpeed: 1, x: 0, duration: 1 }); // Fin
+
+// Barre de progression + compteur de section
+const bar = document.getElementById('bar'), count = document.getElementById('count');
+const sections = document.querySelectorAll('main section');
+ScrollTrigger.create({
+  trigger: '#main', start: 'top top', end: 'bottom bottom',
+  onUpdate: (self) => {
+    bar.style.transform = `scaleX(${self.progress})`;
+    count.textContent = String(Math.min(sections.length, Math.floor(self.progress * sections.length) + 1)).padStart(2, '0');
+  },
+});
+
+// Apparition du texte
+document.querySelectorAll('.panel').forEach((el) => {
+  gsap.from(el.children, {
+    y: 40, opacity: 0, duration: 1, stagger: 0.12, ease: 'power3.out',
+    scrollTrigger: { trigger: el, start: 'top 80%', toggleActions: 'play none none reverse' },
+  });
+});
+gsap.to('#hint', { opacity: 0, scrollTrigger: { trigger: '#main', start: 'top -5%', end: 'top -15%', scrub: true } });
+document.getElementById('wait').addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('msg').textContent = 'Merci ! Vous êtes sur la liste (démo).'; e.target.reset(); });
+document.getElementById('top').addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); });
+
+// ---------- Souris
+const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+window.addEventListener('pointermove', (e) => {
+  mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouse.y = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+// ---------- Boucle
+const timer = new THREE.Timer();
+timer.connect(document); // met en pause quand l'onglet est cache
+let t = 0;
+renderer.setAnimationLoop((time) => {
+  timer.update(time);
+  const dt = Math.min(timer.getDelta(), 0.05);
+  const speed = reduceMotion ? 0.15 : 1;
+  t += dt * speed;
+
+  mouse.sx += (mouse.x - mouse.sx) * 0.05;
+  mouse.sy += (mouse.y - mouse.sy) * 0.05;
+
+  orbMat.uniforms.uTime.value = t;
+  orbMat.uniforms.uAmp.value = S.amp;
+  orbMat.uniforms.uFreq.value = S.freq;
+  orbMat.uniforms.uMix.value = S.mix;
+  orbMat.uniforms.uGlow.value = S.glow;
+  bloom.strength = S.bloom;
+
+  group.position.x += (S.x - group.position.x) * 0.08;
+  group.position.y += ((isNarrow() ? 1.3 : 0) - group.position.y) * 0.08;
+  group.rotation.y = t * 0.15 + mouse.sx * 0.5;
+  group.rotation.x = mouse.sy * 0.3;
+
+  const base = camera.userData.base;
+  const a = S.camAngle;
+  camera.position.set(Math.sin(a) * (base + S.camZoom), Math.sin(a * 0.5) * 1.2, Math.cos(a) * (base + S.camZoom));
+  camera.lookAt(group.position.x * 0.4, group.position.y * 0.3, 0);
+
+  stars.rotation.y += dt * 0.02 * S.partSpeed * speed;
+  stars.rotation.x += dt * 0.006 * S.partSpeed * speed;
+
+  composer.render();
+});
+
+</script>
+</body>
+</html>
