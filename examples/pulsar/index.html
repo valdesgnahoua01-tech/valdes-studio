@@ -21,6 +21,7 @@
     --b: #2fe6ff;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
   html, body { background: var(--bg); }
   body {
     color: var(--text);
@@ -47,7 +48,7 @@
 
   main { position: relative; z-index: 2; }
   section { min-height: 100vh; display: flex; align-items: center; padding: 0 6vw; }
-  section.right { justify-content: flex-end; text-align: right; }
+  section.right { justify-content: flex-end; }
   section.center { justify-content: center; text-align: center; }
   .panel { max-width: 30rem; text-shadow: 0 2px 24px rgba(5,5,10,.85); }
   section.center .panel { background: rgba(5,5,10,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
@@ -69,13 +70,11 @@
   .proof { margin-top: 1.1rem; color: var(--text); font-size: .98rem; line-height: 1.6; }
   .proof b { color: var(--b); font-weight: 600; font-variant-numeric: tabular-nums; }
   .cities { display: flex; flex-wrap: wrap; gap: .4rem .5rem; margin-top: 1.1rem; list-style: none; }
-  section.right .cities { justify-content: flex-end; }
   .cities li { font-size: .85rem; padding: .3rem .7rem; border-radius: 999px; border: 1px solid rgba(143,163,200,.35); color: var(--text); background: rgba(3,6,20,.5); }
   .cities li.key { border-color: var(--b); color: var(--b); }
   .checks { list-style: none; margin-top: 1.1rem; display: grid; gap: .45rem; }
   .checks li { color: var(--text); font-size: .98rem; }
   .checks li::before { content: ""; display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--b); margin-right: .6rem; vertical-align: .08em; }
-  section.right .checks li::before { margin: 0 0 0 .6rem; float: right; margin-top: .48rem; }
   .code { margin-top: 1.6rem; padding: 1rem 1.2rem; border-radius: 14px; border: 1px solid rgba(143,163,200,.25); background: rgba(3,6,20,.6);
     font: .86rem/1.7 "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; color: #cfe0ff; overflow-x: auto; text-shadow: none; max-width: 28rem; }
   .code .k { color: var(--b); } .code .s { color: #ffd49a; }
@@ -87,7 +86,14 @@
   .wait input:focus-visible { outline: 2px solid var(--b); outline-offset: 2px; }
   .wait input { min-width: 0; }
   .wait .btn { margin-top: 0; border: 0; cursor: pointer; font: inherit; font-weight: 600; min-height: 48px; justify-content: center; }
-  .msg { color: var(--b); min-height: 1.6em; margin-top: .8rem; font-size: .95rem; }
+  .msg { color: var(--b); min-height: 1.6em; margin-top: .8rem; font-size: .95rem; overflow-wrap: anywhere; }
+  .msg.err { color: #ffb4a8; }
+  .wait input[aria-invalid="true"] { border-color: #ffb4a8; }
+  .done { margin-top: 1.8rem; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; color: var(--text); overflow-wrap: anywhere; }
+  .done b { color: var(--b); font-weight: 600; }
+  .linkbtn { background: none; border: 0; color: var(--muted); font: inherit; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px; padding: 0 .2rem; }
+  .linkbtn:hover { color: var(--text); }
+  html { overflow-x: clip; }
   .note { font-size: .8rem; margin-top: .4rem; }
   .toplink { display: inline-flex; align-items: center; min-height: 44px; margin-top: .6rem; color: var(--muted); font-size: .85rem; text-underline-offset: 3px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -97,11 +103,9 @@
     section, section.right, section.center { justify-content: flex-start; text-align: left; align-items: flex-end; padding-bottom: 12vh; }
     .panel { width: 100%; min-width: 0; background: rgba(5,5,10,.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 1.6rem; border-radius: 20px; border: 1px solid rgba(255,255,255,.08); text-shadow: none; }
     section.center .panel { padding: 1.6rem; }
-    section.right .cities { justify-content: flex-start; }
-    section.right .checks li::before { float: none; margin: 0 .6rem 0 0; }
     .wait .btn { flex: 1 1 100%; }
     .count { display: none; }
-    .code { font-size: .8rem; }
+    .code { display: none; }
   }
   @media (min-width: 701px) { section.final { justify-content: flex-end; padding-right: 8vw; } }
   @media (prefers-reduced-motion: reduce) { .hint i { animation: none; } * { scroll-behavior: auto !important; } }
@@ -158,7 +162,8 @@ job = pulsar.run(<span class="s">"mon-modele"</span>, data)
     <div class="panel">
       <h2>Lancez votre premier modèle.</h2>
       <p>Rejoignez la liste d’attente pour tester Pulsar avant tout le monde.</p>
-      <form id="wait" class="wait"><label for="mail" class="sr">Adresse e-mail</label><input id="mail" name="email" type="email" required placeholder="vous@exemple.com" autocomplete="email"><button class="btn" type="submit">Rejoindre</button></form>
+      <form id="wait" class="wait" novalidate><label for="mail" class="sr">Adresse e-mail</label><input id="mail" name="email" type="email" required maxlength="254" aria-describedby="msg" placeholder="vous@exemple.com" autocomplete="email"><button class="btn" type="submit">Rejoindre</button></form>
+      <p class="done" id="done" hidden></p>
       <p class="msg" id="msg" role="status"></p>
       <p class="note">Projet fictif de démonstration : aucune donnée n’est envoyée.</p>
       <a class="toplink" href="#main" id="top">Revenir en haut</a>
@@ -177,12 +182,27 @@ job = pulsar.run(<span class="s">"mon-modele"</span>, data)
     form.closest('section').scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'center' });
     setTimeout(() => mail.focus({ preventScroll: true }), rm ? 0 : 900);
   }));
+  const done = document.getElementById('done'), cta = document.querySelector('.cta-mini');
+  const short = (v) => v.length > 34 ? v.slice(0, 12) + '…' + v.slice(-18) : v;
+  const fail = (t) => { msg.textContent = t; msg.classList.add('err'); mail.setAttribute('aria-invalid', 'true'); mail.focus(); };
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    msg.textContent = 'Merci ! On vous écrira à ' + mail.value + ' (démo : rien n’est envoyé).';
-    form.reset();
+    const v = mail.value.trim();
+    if (!v) return fail('Indiquez votre adresse e-mail.');
+    if (!v.includes('@')) return fail('Il manque le @ dans l’adresse.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return fail('L’adresse semble incomplète (exemple : nom@domaine.com).');
+    mail.removeAttribute('aria-invalid'); msg.classList.remove('err');
+    form.hidden = true;
+    done.replaceChildren();
+    const b = document.createElement('b'); b.textContent = 'Inscrit·e : ' + short(v);
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'linkbtn'; edit.textContent = 'Modifier l’adresse';
+    edit.addEventListener('click', () => { done.hidden = true; form.hidden = false; msg.textContent = ''; mail.focus(); });
+    done.append(b, edit); done.hidden = false;
+    msg.textContent = 'Merci ! Vous êtes sur la liste.';
+    cta.textContent = 'Inscrit·e ✓';
     window.dispatchEvent(new Event('pulsar:pulse'));
   });
+  mail.addEventListener('input', () => { if (mail.hasAttribute('aria-invalid')) { mail.removeAttribute('aria-invalid'); msg.textContent = ''; msg.classList.remove('err'); } });
   document.getElementById('top').addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' }); });
 }
 </script>
@@ -360,7 +380,7 @@ const tl = gsap.timeline({
 });
 const orbit = reduceMotion ? 0 : 1; // pas de rotation de caméra si l'utilisateur réduit les animations
 tl.to(S, { split: 1, amp: 0.1, freq: 1.3, x: () => isNarrow() ? 0 : -2.6, bloom: 0.55, duration: 1 })                 // Moteur : la tâche se divise
-  .to(S, { split: 0.4, net: 1, mix: 0.3, glow: 1.3, bloom: 0.6, partSpeed: 3, x: () => isNarrow() ? 0 : 2.6, duration: 1 }) // Réseau : répartie dans le monde
+  .to(S, { split: 0.4, net: 1, mix: 0.3, glow: 1.3, bloom: 0.6, partSpeed: 3, x: () => isNarrow() ? 0 : 3.1, duration: 1 }) // Réseau : répartie dans le monde
   .to(S, { split: 0, net: 0, shield: 1, camAngle: 0.9 * orbit, camZoom: 1.0, amp: 0.1, freq: 1.2, mix: 0.15, x: () => isNarrow() ? 0 : -2.6, duration: 1 }) // Sécurité : une coque se referme
   .to(S, { shield: 0, pulse: 1, camAngle: 0, camZoom: 1.0, amp: 0.08, freq: 1.0, mix: 0.2, glow: 1.1, bloom: 0.5, partSpeed: 1, x: () => isNarrow() ? 0 : -2.3, duration: 1 }); // Fin : le pulsar bat, à côté de la carte
 
@@ -413,7 +433,7 @@ renderer.setAnimationLoop((time) => {
   orbMat.uniforms.uGlow.value = S.glow;
 
   group.position.x += (S.x - group.position.x) * 0.08;
-  group.position.y += ((isNarrow() ? 1.3 + S.pulse * 1.9 : 0) - group.position.y) * 0.08;
+  group.position.y += ((isNarrow() ? 1.7 + S.pulse * 1.5 : 0) - group.position.y) * 0.08;
   group.scale.setScalar(isNarrow() ? 1 - S.pulse * 0.3 : 1);
   group.rotation.y = t * 0.15 + mouse.sx * 0.5;
 
@@ -423,7 +443,7 @@ renderer.setAnimationLoop((time) => {
   orb.scale.setScalar(1 - S.split * 0.3 + S.pulse * 0.08 * beat * (reduceMotion ? 0 : 1) + burst * 0.18);
   bloom.strength = S.bloom + S.pulse * 0.25 * beat + burst * 0.6;
   // Éclats : division puis réseau
-  const R0 = 1.15 + S.split * 0.75 + S.net * 1.05;
+  const R0 = 1.15 + S.split * 0.75 + S.net * 0.85;
   shardMat.uniforms.uTime.value = t; shardMat.uniforms.uMix.value = S.mix; shardMat.uniforms.uGlow.value = S.glow;
   for (let i = 0; i < NS; i++) {
     const a = i / NS * Math.PI * 2 + t * 0.35 * (1 - S.net * 0.8);
