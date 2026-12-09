@@ -26,6 +26,17 @@ Marketplace de plugins Claude pour créer des sites 3D, des vidéos et des anima
 /plugin install feature-dev@claude-plugins-official
 ```
 
+## Recommandé : Impeccable (design d'interfaces)
+
+Plugin de Paul Bakaus, licence Apache-2.0 : 24 commandes pour critiquer, auditer et améliorer le design des pages (`/impeccable critique`, `polish`, `bolder`, `audit`…). À installer depuis son propre marketplace :
+
+```
+/plugin marketplace add pbakaus/impeccable
+/plugin install impeccable@impeccable
+```
+
+Note : ses hooks lancent un petit programme à chaque modification de fichier ; au premier lancement, il le télécharge depuis les releases GitHub du projet (vérifié par somme de contrôle).
+
 ## Skills Remotion officiels
 
 Le dépôt `remotion-dev/skills` n'a pas de fichier de licence : il n'est pas copié ici. Installation directe :
